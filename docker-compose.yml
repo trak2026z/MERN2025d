@@ -25,6 +25,7 @@ services:
       - ./mernserver:/app
       - /app/node_modules
       - ./mernserver/uploads:/app/uploads
+      - ./docs:/app/docs
     environment:
       - MONGODB_URI=mongodb://mongodb:27017/fileupload
     depends_on:

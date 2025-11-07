@@ -1,0 +1,133 @@
+openapi: 3.1.0
+info:
+  title: MERN File Upload API
+  version: 1.0.0
+  description: HTTP API for uploading, listing, deleting, and fetching files.
+servers:
+  - url: http://localhost:5000
+paths:
+  /api/getSingleFiles:
+    get:
+      summary: List all uploaded files
+      operationId: listFiles
+      responses:
+        '200':
+          description: A JSON array of files
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/File'
+  /api/singleFile:
+    post:
+      summary: Upload a single file
+      operationId: uploadFile
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+              required: [file]
+      responses:
+        '201':
+          description: Upload successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UploadResponse'
+        '400':
+          description: Bad request (validation or file missing)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Payload too large
+  /api/{id}:
+    delete:
+      summary: Delete file by id
+      operationId: deleteFile
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Deletion succeeded
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+        '404':
+          description: File not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /uploads/{filePath}:
+    get:
+      summary: Fetch a stored file
+      operationId: getFile
+      parameters:
+        - in: path
+          name: filePath
+          required: true
+          description: Path under uploads/ (e.g., `uuid.jpg` or nested `2025/01/uuid.jpg`)
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Binary file response
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: binary
+        '404':
+          description: Not found
+components:
+  schemas:
+    File:
+      type: object
+      properties:
+        _id:
+          type: string
+        originalName:
+          type: string
+        filename:
+          type: string
+        mimetype:
+          type: string
+        size:
+          type: integer
+          format: int64
+        url:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    UploadResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        file:
+          $ref: '#/components/schemas/File'
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
