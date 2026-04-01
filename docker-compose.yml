@@ -8,7 +8,10 @@ services:
     ports:
       - "3000:3000"
     volumes:
-      - ./mernclient:/app
+      - ./mernclient/src:/app/src
+      - ./mernclient/public:/app/public
+      - ./mernclient/package.json:/app/package.json
+      - ./mernclient/setupProxy.js:/app/setupProxy.js
       - /app/node_modules
     environment:
       - WATCHPACK_POLLING=true
@@ -22,10 +25,18 @@ services:
     ports:
       - "5000:5000"
     volumes:
-      - ./mernserver:/app
-      - /app/node_modules
+      - ./mernserver/src:/app/src
+      - ./mernserver/routes:/app/routes
+      - ./mernserver/models:/app/models
+      - ./mernserver/controllers:/app/controllers
+      - ./mernserver/helpers:/app/helpers
+      - ./mernserver/index.js:/app/index.js
+      - ./mernserver/mongodb.connection.js:/app/mongodb.connection.js
+      - ./mernserver/mongodb.connection.heroku.js:/app/mongodb.connection.heroku.js
+      - ./mernserver/package.json:/app/package.json
       - ./mernserver/uploads:/app/uploads
       - ./docs:/app/docs
+      - /app/node_modules
     environment:
       - MONGODB_URI=mongodb://mongodb:27017/fileupload
     depends_on:
